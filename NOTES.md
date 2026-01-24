@@ -48,7 +48,64 @@
 
 ## installlation
 ```bash
+python3 -m venv venv
+source venv/bin/activate
 pip install fastapi "uvicorn[standard]"
 
 ```
+## Hello World 
+### App
+```python
+from fastapi import FastAPI
 
+app = FastAPI()
+
+@app.get("/")
+def root():
+    return {"Hello": "World"}
+```
+### Run
+```bash
+uvicorn main:app --reload
+```
+- main : name of module (main.py)
+- app : instance of app we defined
+- reload : parameter so server reloads when u make changes
+- run the command then visit `http://127.0.0.1:8000/
+- now changes reflect without having to restart server
+- terminal shows `127.0.0.1:34714 - "GET / HTTP/1.1" 200 OK` meaning GET request to root with status code 200 which means OK
+
+## HTTP Request Methods
+- define a set of request methds to indicate the desired action to be perfromed for a given resource
+
+### GET
+- requests a representation of the specified resource
+- should only be used to retrive data
+- `app.get()` defined it as GET http method and the `{"Hello": "World"}` was the data returned in our case
+- can verify in browser network>click on req>response and u can see the data sent back
+- other details about api and api call can be seen as well
+- status 200 = OK and 404 = error eg when route not defined
+
+### HEAD
+- asks for response identical to get but without the response body
+
+### POST
+- used to submit an entity to a specified resource
+
+### PUT
+- used to replace all current representaitons of target resource
+- used to update
+
+### DELETE
+- delete specified resource
+
+### other less common include
+- CONNECT
+- OPTIONS
+- TRACE
+- PATCH
+- etc
+
+## ASGI Specification/Documentation
+- (aysnchronus service gateway interface)
+- sometimes we want method to wait for asynchronus computation
