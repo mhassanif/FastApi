@@ -109,3 +109,50 @@ uvicorn main:app --reload
 ## ASGI Specification/Documentation
 - (aysnchronus service gateway interface)
 - sometimes we want method to wait for asynchronus computation
+```python
+@app.get("/")
+async def root():
+    await foo()
+    return {"Hello": "Hassan"}
+
+```
+- to use `await` you must first have `async def`
+- not fully covering `await` for now but we will be using `async` for out routes
+
+## User Model
+- store list of users and expose an api to interact with that list of users
+- fname, lname, mname, gender etc
+- use models file to define schema (`models.py`)
+
+```python
+from pydantic import BaseModel
+from typing import Optional, List
+from uuid import UUID, uuid4
+from enum import Enum
+
+class Gender(str, Enum):
+    male = "male"
+    female = "female"
+    
+class Role(str, Enum):
+    admin = "admin"
+    user = "user"
+    student = "student"
+
+class User(BaseModel):
+    id: Optional[UUID] = uuid4
+    first_name: str
+    last_name: str
+    middle_name: Optional[str]
+    gender: Gender
+    roles: List[Role]
+```
+### pydantic
+- python lib to perform data validation
+- declare shape of data as classes with attributes
+- import `BaseModel` and extend it 
+- so far we defined the model didn't do any validation but pydantic is capable of it (study in depth later)
+
+## Database (20:56 timestamp)
+- we defined user which we can store in db or list
+- 20:56 timestamp 
