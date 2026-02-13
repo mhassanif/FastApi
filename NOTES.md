@@ -284,7 +284,7 @@ async def delete_user(user_id:UUID):
 - in reality there was no one in the db and hence no one go deleted
 - you aree alway getting 200 OK status code
 
-## HTTP Status Codes
+## HTTP Status Codes + Raising Exceptions
 - there are 5 classes of status code : 
 - info, succesful, redirection, client error, and server error responses
 - each has range in order like 100-199, 200-299 so on
@@ -295,8 +295,21 @@ async def delete_user(user_id:UUID):
 - 404 not found (most common, coulnt find requested resource)
 - SO in our case we need to return a 404, since the item we tried to delete cannot be found
 - so 200 is not okay it should be 404
+- previous delete just has `return` ie a premature exit
+- after loop if the condition isn't met it should raise an exception
 ```python
-
-
+@app.delete("/api/v1/users/{user_id}")
+async def delete_user(user_id:UUID):
+     for user in db:
+          if user.id==user_id:
+               db.remove(user)
+               return user_id
+     raise HTTPException(
+          status_code=404,
+          detail=f"user with id {user_id} does not exist"
+     )
 ```
+- if the loop completes and the user isn't found he doesn't exist
+- hence can't be deleted and we return a 404 
+- raise exception and pass the status code for the error and the detail for it 
 
