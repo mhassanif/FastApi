@@ -71,7 +71,7 @@ uvicorn main:app --reload
 - main : name of module (main.py)
 - app : instance of app we defined
 - reload : parameter so server reloads when u make changes
-- run the command then visit `http://127.0.0.1:8000/
+- run the command then visit `http://127.0.0.1:8000/`
 - now changes reflect without having to restart server
 - terminal shows `127.0.0.1:34714 - "GET / HTTP/1.1" 200 OK` meaning GET request to root with status code 200 which means OK
 
@@ -153,6 +153,150 @@ class User(BaseModel):
 - import `BaseModel` and extend it 
 - so far we defined the model didn't do any validation but pydantic is capable of it (study in depth later)
 
-## Database (20:56 timestamp)
+## Database
 - we defined user which we can store in db or list
-- 20:56 timestamp 
+- For demo: 
+```python
+    db: List[User] = [
+    User(id=uuid4(),
+         first_name="Jamila",
+         last_name="Ahmed",
+         gender=Gender.female,
+         roles=[Role.student]
+         ),
+    User(id=uuid4(),
+         first_name="Alex",
+         last_name="Jones",
+         gender=Gender.male,
+         roles=[Role.admin,Role.user]
+         )
+    ]
+
+```
+- for now uuid will change/generate eveytime we restart app
+- db with 2 users ready
+
+## HTTP GET Request
+- define route to give users from db to client
+- endpoint where clients can send get req
+    ```python
+    @app.get("/api/v1/users")
+    async def fetch_users():
+        return db
+    ```
+- availible at `http://127.0.0.1:8000/api/v1/users`
+- you get the result as json like:
+```json
+[
+  {
+    "id": "f2ce0473-6c8f-4516-8a80-1cb042421718",
+    "first_name": "Jamila",
+    "last_name": "Ahmed",
+    "middle_name": null,
+    "gender": "female",
+    "roles": [
+      "student"
+    ]
+  },
+  {
+    "id": "1998c3ff-0084-476f-a4d1-3aa7f76efb5e",
+    "first_name": "Alex",
+    "last_name": "Jones",
+    "middle_name": null,
+    "gender": "male",
+    "roles": [
+      "admin",
+      "user"
+    ]
+  }
+]
+```
+- updated uuid to keep them constant string for now since we not using persistent db
+
+## HTTP POST Request
+- sent get req and got back users
+- now to add a new user?
+```python
+@app.post("/api/v1/users")
+async def register_user(user: User):
+     db.append(user)
+     return {"id":user.id}
+```
+- receives user data type 
+- adds it to db
+- returns his id
+- post req can't be tested in browser direct
+- same path "/api/v1/users" since different type (post)
+
+## REST Client
+- to test post reqs
+- use `Thunder Client` Extenstion
+- send get or post
+- for post add the json user in the body
+- send the req 
+- status code `200` recevied meaning `OK`
+- the data added to db succesfully
+- so now if you `GET` again you will also receive what u just sent
+- hence registered user and received id it's assigned
+
+## Swagger Docs and Redoc
+- accesible at `http://localhost:8000/docs`
+- interactive api documentation profided by swagger
+- given by default for all endpoints
+- routes can be grouped 
+- expand the route, view its schemaa and details
+- schemas have HTTPValidationError and ValidationError by default
+- other schemas like `User` can be view along with mandatory and optional feilds
+- interactive api documentation ie you can `Try it out`
+- try it out > execute > copy curl command to hit the get api
+``` 
+curl -X 'GET' \
+  'http://localhost:8000/api/v1/users' \
+  -H 'accept: application/json'
+```
+- you can see result of executing the request
+- you can interact directly in the documentation
+- for post request you can even see examples schema which you can try out and edit and send
+
+### Redoc
+- non interactive api documentation
+- has all the enpoints/rountes etc
+- provides schema and responses and payloads
+- allows to download Open API Spec
+- both are documentatioin but swagger better
+
+### HTTP Delete Request
+- fetch and add users done
+- now deletion
+- has a path vairable in path/route
+- has the logic inside ie, loop thur users to delete
+```python
+@app.delete("/api/v1/users/{user_id}")
+async def delete_user(user_id:UUID):
+     for user in db:
+          if user.id==user_id:
+               db.remove(user)
+               return user_id
+```
+- try it out using swagger docs
+- use get route and take one of the id's and then delete it using the delete route
+- Problem : even if there is no one in db, the delete endpoint give status code 200 meaning OK
+- in reality there was no one in the db and hence no one go deleted
+- you aree alway getting 200 OK status code
+
+## HTTP Status Codes
+- there are 5 classes of status code : 
+- info, succesful, redirection, client error, and server error responses
+- each has range in order like 100-199, 200-299 so on
+- eg 400-499 is client error responses, where : 
+- 400 is bad request (server couldnt understand due to invalid syntax )
+- 401 unauthorized
+- 403 forbidden
+- 404 not found (most common, coulnt find requested resource)
+- SO in our case we need to return a 404, since the item we tried to delete cannot be found
+- so 200 is not okay it should be 404
+```python
+
+
+```
+
