@@ -313,3 +313,5 @@ async def delete_user(user_id:UUID):
 - hence can't be deleted and we return a 404 
 - raise exception and pass the status code for the error and the detail for it 
 
+## PUT method (update)
+- 
